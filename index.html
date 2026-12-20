@@ -64,6 +64,12 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .note-box ul{margin:4px 0 0;padding-left:18px}
 .nb-h{font-weight:700}
 .date-row input{flex:1;min-height:48px}
+.banner{background:#fde7d7;color:#7a3410;border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
+.banner b{display:block;margin-bottom:2px}
+.banner .mrow{display:flex;gap:8px;margin-top:10px}
+.banner .btn{min-height:42px;padding:8px 12px;flex:1}
+.banner .btn.primary{background:#b4531c;border-color:#b4531c;color:#fff}
+@media (prefers-color-scheme:dark){.banner{background:#3a2417;color:#ffcfae}.banner .btn{background:transparent;color:inherit;border-color:#6b4430}.banner .btn.primary{background:#e0782f;border-color:#e0782f;color:#1a0f08}}
 .editbar{background:var(--pri-soft);color:var(--pri);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:8px}
 .actions{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));display:flex;gap:10px;padding:14px 0 10px;margin-top:16px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
 .actions .btn.primary{flex:1;font-size:17px;min-height:52px}
@@ -147,6 +153,7 @@ nav.tabs button.on{color:var(--pri)}
     <!-- LOG -->
     <section id="v-log">
       <div id="editBar" class="editbar" hidden><span>Editing a past session</span><button id="btnCancelEdit" class="link">Cancel</button></div>
+      <div id="backupBanner"></div>
       <div id="followUp"></div>
 
       <div class="row date-row">
@@ -379,7 +386,7 @@ function sanitize(d){
 let db = sanitize(lsGet(K.data)) || {students:[], sessions:[]};
 let meta = lsGet(K.meta) || {};
 let pin = lsGet(K.pin);
-function saveDb(){ lsSet(K.data, db); updateDots(); }
+function saveDb(){ lsSet(K.data, db); meta.changed=Date.now(); lsSet(K.meta, meta); updateDots(); }
 
 const blank = () => ({id:null, date:todayStr(), att:[], pas:[], items:[], notes:''});
 let draft = lsGet(K.draft);
@@ -418,7 +425,7 @@ function renderLog(){
   $('#editBar').hidden=!edit; $('#btnDelete').hidden=!edit;
   $('#btnSave').textContent = edit ? 'Update session' : 'Save session';
   $('#hTitle').textContent = edit ? 'Edit session' : 'Study Log';
-  renderFollowUp(); renderAtt(); renderPasList(); renderSuggest(); renderOverlap(); renderPasPreview(); renderQ();
+  renderBanner(); renderFollowUp(); renderAtt(); renderPasList(); renderSuggest(); renderOverlap(); renderPasPreview(); renderQ();
 }
 function changed(){ saveDraft(); renderAtt(); renderPasList(); renderSuggest(); renderOverlap(); renderQ(); }
 
@@ -714,8 +721,89 @@ function renderHistory(){
 }
 
 /* ================= Settings, backup, PIN ================= */
-function updateDots(){
-  $('#backupDot').hidden = !(db.sessions.length>=3 && (!meta.lastBackup || Date.now()-meta.lastBackup > 14*864e5));
+const DAY=864e5, BACKUP_EVERY=30*DAY, SNOOZE=3*DAY;
+function lastChange(){ return db.sessions.reduce((m,s)=>Math.max(m, s.updated||0, s.created||0), meta.changed||0); }
+function backupDue(){
+  if(!db.sessions.length) return false;
+  const lb=meta.lastBackup||0;
+  if(lastChange()<=lb) return false;                 // nothing new since the last backup
+  if(!lb) return db.sessions.length>=2;              // never backed up: nudge after the 2nd session
+  return Date.now()-lb > BACKUP_EVERY;               // otherwise once a month
+}
+function updateDots(){ $('#backupDot').hidden = !backupDue(); if(tab==='log') renderBanner(); }
+function renderBanner(){
+  const el=$('#backupBanner'); if(!el) return;
+  if(edit || !backupDue() || Date.now() < (meta.snoozeUntil||0)){ el.innerHTML=''; return; }
+  const lb=meta.lastBackup, days=lb ? Math.floor((Date.now()-lb)/DAY) : 0;
+  const head = lb ? `💾 Last backup was ${days>=60?Math.round(days/30)+' months':days+' days'} ago` : '💾 You haven’t made a backup yet';
+  el.innerHTML=`<div class="banner"><b>${head}</b>Your records exist only on this phone. If it’s lost, replaced, or its browser data is cleared, a backup file is the only copy.
+    <div class="mrow"><button class="btn primary" id="bnBackup">Back up now</button><button class="btn" id="bnLater">Remind me later</button></div></div>`;
+}
+function markBackup(){ meta.lastBackup=Date.now(); meta.snoozeUntil=0; lsSet(K.meta,meta); updateDots(); renderBanner(); }
+async function shareOrDownload(file){
+  // returns true if the file was handed to the share sheet or downloaded, false if the person cancelled
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:file.name}); return true; } }
+  catch(e){ if(e && e.name==='AbortError') return false; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  return true;
+}
+
+/* ---------- Easy-to-read exports (for people, not for restoring) ---------- */
+function sessionsOldestFirst(){ return [...db.sessions].sort((a,b)=>a.date.localeCompare(b.date) || a.created-b.created); }
+function itemLine(q){ return (q.t==='quote' ? `“${q.x}”` : q.x) + (q.s ? ` — ${nameOf(q.s)}` : ''); }
+function buildReport(){
+  const ss=sessionsOldestFirst(), stats=studentStats(), e=esc;
+  const open=[]; ss.forEach(s=>s.items.forEach(q=>{ if(q.t==='question' && !q.done) open.push({q,s}); }));
+  const range = ss.length ? `${fmtDate(ss[0].date,true)} – ${fmtDate(ss[ss.length-1].date,true)}` : 'no sessions yet';
+  const sessHtml = ss.map(s=>{
+    const quotes=s.items.filter(q=>q.t==='quote'), qs=s.items.filter(q=>q.t==='question');
+    return `<section class="s"><h3>${e(fmtDate(s.date,true))}</h3>
+      ${s.pas.length?`<p><span class="k">Passages:</span> <b>${e(s.pas.map(fmt).join('; '))}</b></p>`:''}
+      <p><span class="k">Present (${s.att.length}):</span> ${e(s.att.map(nameOf).sort((a,b)=>a.localeCompare(b)).join(', ')||'—')}</p>
+      ${quotes.length?`<p class="k">Quotes</p><ul>${quotes.map(q=>`<li>${e(itemLine(q))}</li>`).join('')}</ul>`:''}
+      ${qs.length?`<p class="k">Questions</p><ul>${qs.map(q=>`<li>${e(itemLine(q))} <i>(${q.done?'answered':'open'})</i></li>`).join('')}</ul>`:''}
+      ${s.notes?`<p class="k">Notes</p><p class="n">${e(s.notes)}</p>`:''}</section>`;
+  }).join('');
+  const stuHtml = studentsAlpha().map(st=>{
+    const x=stats.get(st.id), rows=personPassages(st.id), mine=[];
+    ss.forEach(s=>s.items.forEach(q=>{ if(q.s===st.id) mine.push({q,s}); }));
+    return `<section class="s"><h3>${e(st.name)}</h3>
+      <p class="k">${x.n} session${x.n===1?'':'s'}${x.first?` · ${e(fmtDate(x.first,true))}${x.last!==x.first?` – ${e(fmtDate(x.last,true))}`:''}`:''}</p>
+      ${rows.length?`<table>${rows.map(r=>`<tr><td><b>${e(fmt(r.r))}</b></td><td>${e(r.dates.map(d=>fmtDate(d,true)).join(', '))}</td></tr>`).join('')}</table>`:'<p>No passages yet.</p>'}
+      ${mine.length?`<ul>${mine.map(({q,s})=>`<li>${q.t==='quote'?'💬':'❓'} ${e(q.t==='quote'?`“${q.x}”`:q.x)} <i>(${e(fmtDate(s.date))})</i></li>`).join('')}</ul>`:''}</section>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Study Log record — ${e(todayStr())}</title>
+<style>html{background:#fff}body{font:15px/1.5 Georgia,"Times New Roman",serif;color:#222;background:#fff;max-width:760px;margin:0 auto;padding:24px 18px}h1{font-size:26px;margin:0}h2{font-size:20px;border-bottom:2px solid #2c4f7c;padding-bottom:4px;margin-top:36px;color:#2c4f7c}h3{font-size:17px;margin:0 0 4px}
+.s{border-bottom:1px solid #ddd;padding:12px 0;break-inside:avoid}.k{color:#666;font-size:13px;margin:6px 0 2px}p{margin:4px 0}ul{margin:2px 0 6px;padding-left:22px}.n{white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid #eee;padding:4px 6px 4px 0;vertical-align:top}td:first-child{width:45%}.warn{background:#fff4d9;padding:8px 12px;border-radius:6px;font-size:13px}
+nav a{margin-right:14px}@media print{nav{display:none}h2{break-before:page}h2:first-of-type{break-before:auto}}</style></head><body>
+<h1>Study Log — full record</h1>
+<p>${e(range)} · ${ss.length} sessions · ${db.students.length} students · made ${e(fmtDate(todayStr(),true))}</p>
+<p class="warn">Contains students’ names and personal notes. Keep this file private.</p>
+<nav><a href="#sessions">Sessions</a><a href="#students">Students</a>${open.length?'<a href="#open">Open questions</a>':''}</nav>
+${open.length?`<h2 id="open">Open questions (${open.length})</h2><ul>${open.map(({q,s})=>`<li>${e(itemLine(q))} <i>(${e(fmtDate(s.date,true))})</i></li>`).join('')}</ul>`:''}
+<h2 id="sessions">Sessions, oldest first</h2>${sessHtml||'<p>None yet.</p>'}
+<h2 id="students">Students</h2>${stuHtml||'<p>None yet.</p>'}
+</body></html>`;
+}
+function buildCsv(){
+  const cell = v => { v=String(v??''); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return `"${v.replace(/"/g,'""')}"`; };
+  const rows=[['Date','Attendees','Passages','Quotes','Questions (open)','Questions (answered)','Notes']];
+  for(const s of sessionsOldestFirst()) rows.push([
+    s.date, s.att.map(nameOf).sort((a,b)=>a.localeCompare(b)).join(', '), s.pas.map(fmt).join('; '),
+    s.items.filter(q=>q.t==='quote').map(itemLine).join('\n'),
+    s.items.filter(q=>q.t==='question'&&!q.done).map(itemLine).join('\n'),
+    s.items.filter(q=>q.t==='question'&&q.done).map(itemLine).join('\n'), s.notes ]);
+  return '﻿' + rows.map(r=>r.map(cell).join(',')).join('\r\n');
+}
+async function exportReadable(kind){
+  if(!db.sessions.length){ toast('Nothing to export yet'); return; }
+  const file = kind==='csv'
+    ? new File([buildCsv()], `study-log-spreadsheet-${todayStr()}.csv`, {type:'text/csv'})
+    : new File([buildReport()], `study-log-record-${todayStr()}.html`, {type:'text/html'});
+  if(await shareOrDownload(file)) toast(kind==='csv' ? 'Spreadsheet saved' : 'Readable record saved');
 }
 function openSettings(){
   openModal(`<div class="pk-h"><h3>Settings</h3><button class="link" data-close="1">Done</button></div>
@@ -724,17 +812,15 @@ function openSettings(){
       <div class="mrow">${pin?'<button class="btn" id="sPinSet">Change PIN</button><button class="btn" id="sPinOff">Turn off</button>':'<button class="btn primary" id="sPinSet">Set a PIN</button>'}</div></div>
     <div class="set-sec"><div class="set-h">Backup</div><p class="muted small">${db.students.length} students · ${db.sessions.length} sessions · last backup: ${meta.lastBackup?esc(fmtTs(meta.lastBackup)):'never'}.<br>If browser data is cleared or the phone is lost, a backup file is the only copy. It contains students’ names, so keep it somewhere private (e.g. “Save to Files”).</p>
       <div class="mrow"><button class="btn primary" id="sExport">Save backup file</button><button class="btn" id="sImport">Restore…</button></div></div>
+    <div class="set-sec"><div class="set-h">Easy-to-read copy</div><p class="muted small">A copy you can open, read and print without this app, years from now: every session, passage, quote, question and note, plus a page for each student. (For restoring the app, use the backup file above.)</p>
+      <div class="mrow"><button class="btn" id="sReport">Readable record</button><button class="btn" id="sCsv">Spreadsheet</button></div></div>
     <div class="set-sec"><div class="set-h">Erase</div><p class="muted small">Removes every student, session and note from this phone.</p><button class="btn danger" id="sErase">Erase all data</button></div>`);
 }
 async function exportData(){
   const data=JSON.stringify({app:'study-log', version:1, exported:new Date().toISOString(), students:db.students, sessions:db.sessions});
   const name=`study-log-backup-${todayStr()}.json`;
   const file=new File([data], name, {type:'application/json'});
-  const done=()=>{ meta.lastBackup=Date.now(); lsSet(K.meta,meta); updateDots(); closeModal(); toast('Backup created'); };
-  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); done(); return; } }
-  catch(e){ if(e && e.name==='AbortError') return; }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); done();
+  if(await shareOrDownload(file)){ markBackup(); closeModal(); toast('Backup created'); }
 }
 function importFile(file){
   const rd=new FileReader();
@@ -835,7 +921,10 @@ document.addEventListener('click', e=>{
     case 'btnPick': openPicker(); break;
     case 'btnAddQ': addQ(); $('#fQ').focus(); break;
     case 'btnSettings': openSettings(); break;
-    case 'sExport': exportData(); break;
+    case 'sExport': case 'bnBackup': exportData(); break;
+    case 'bnLater': meta.snoozeUntil=Date.now()+SNOOZE; lsSet(K.meta,meta); renderBanner(); toast('I’ll remind you in 3 days'); break;
+    case 'sReport': exportReadable('html'); break;
+    case 'sCsv': exportReadable('csv'); break;
     case 'sImport': $('#fileImport').click(); break;
     case 'sPinSet': setPin(); break;
     case 'sPinOff': if(confirm('Turn off the PIN lock?')){ pin=null; try{localStorage.removeItem(K.pin);}catch(_){} closeModal(); toast('PIN lock is off'); } break;

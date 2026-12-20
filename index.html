@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2c4f7c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Log">
+<title>Study Log</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c4f7c'/%3E%3Cpath d='M18 14h22a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z' fill='%23fff'/%3E%3Cpath d='M30 22v16M24 28h12' stroke='%232c4f7c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('ibs.pin.v1'))document.documentElement.classList.add('locked')}catch(e){}</script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d232b;--muted:#6b7480;--line:#e2ded5;--pri:#2c4f7c;--pri-ink:#fff;--pri-soft:#e6edf6;--ok:#1f7a4d;--warn-bg:#fff4d9;--warn-ink:#6f4b00;--err:#b3261e;--q:#7a3e8c;--q-soft:#f3e8f6;--navh:60px}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1c1f24;--ink:#e9ecef;--muted:#9aa3ad;--line:#2f343b;--pri:#86ade3;--pri-ink:#0d1520;--pri-soft:#1f2a38;--ok:#62c48f;--warn-bg:#2e2614;--warn-ink:#f0c97a;--err:#ff8a80;--q:#d6a6e6;--q-soft:#2c2231}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;font-size:16px}
+input:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+textarea{resize:vertical;min-height:48px}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+.icon{background:none;border:0;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative}
+.icon svg{width:24px;height:24px}
+.dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#e0782f}
+main{max-width:640px;margin:0 auto;padding:10px 16px calc(var(--navh) + env(safe-area-inset-bottom) + 28px)}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;min-height:28px}
+.count{color:var(--pri)}
+.link{background:none;border:0;color:var(--pri);font-weight:600;padding:6px 2px}
+.row{display:flex;gap:8px;align-items:center}
+.inrow{display:flex;gap:8px;align-items:stretch}
+.inrow input,.inrow textarea{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;font-weight:600;min-height:48px}
+.btn.sq{width:52px;padding:0;font-size:24px;line-height:1;flex:none}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.danger{color:var(--err)}
+.btn.wide{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips:empty{display:none}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;line-height:1.2}
+.chip.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.chip.on::before{content:"✓ "}
+.chip.add{border-style:dashed;color:var(--pri)}
+.chip.sm{min-height:34px;padding:6px 12px;font-size:14px}
+.chip.sug{background:var(--pri-soft);border-color:transparent;color:var(--pri);font-weight:600}
+.chip.pas{display:inline-flex;align-items:center;gap:2px;padding:0 0 0 14px;background:var(--pri-soft);border-color:transparent;font-weight:600}
+.chip.pas button{background:none;border:0;width:40px;height:40px;font-size:20px;color:var(--muted)}
+.lbl{font-size:13px;color:var(--muted);width:100%;margin-bottom:-2px}
+.hint{color:var(--muted);font-size:14px;margin:8px 0}
+.preview{font-size:15px;margin:8px 2px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.preview:empty{display:none}
+.preview .ok{color:var(--ok);font-weight:600}
+.preview .err{color:var(--warn-ink)}
+.preview .err.strict{color:var(--err);font-weight:600}
+.preview .muted{color:var(--muted);font-size:13px}
+.note-box{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.note-box ul{margin:4px 0 0;padding-left:18px}
+.nb-h{font-weight:700}
+.date-row input{flex:1;min-height:48px}
+.editbar{background:var(--pri-soft);color:var(--pri);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:8px}
+.actions{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));display:flex;gap:10px;padding:14px 0 10px;margin-top:16px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
+.actions .btn.primary{flex:1;font-size:17px;min-height:52px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font-weight:600;color:var(--muted);font-size:15px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.items{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--q);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.item.question{border-left-color:#d08a1c}
+.item.done{opacity:.6}
+.item .body{flex:1;min-width:0}
+.item .txt{white-space:pre-wrap;word-wrap:break-word}
+.item.quote .txt::before{content:"“"}.item.quote .txt::after{content:"”"}
+.item .meta{font-size:13px;color:var(--muted);margin-top:3px}
+.item .x{background:none;border:0;color:var(--muted);font-size:20px;width:36px;height:36px;flex:none;margin:-6px -6px 0 0}
+.check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #d08a1c;background:none;display:grid;place-items:center;font-size:16px;color:#fff;margin-top:-2px}
+.check.on{background:#d08a1c}
+details.follow{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+details.follow summary{font-weight:700;cursor:pointer;list-style:none}
+details.follow summary::-webkit-details-marker{display:none}
+details.follow summary::after{content:" ▾"}
+details.follow .item{color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.row-item,.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row-item .nm{font-weight:600;display:block}
+.sub{font-size:13px;color:var(--muted)}
+.card .c-top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.card .c-top span{font-weight:400;color:var(--muted);font-size:14px}
+.card .c-pas{color:var(--pri);font-weight:600;margin-top:2px}
+.card .c-names,.card .c-notes{font-size:14px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.month{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 0}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.pr b{font-weight:600}
+.pr .d{color:var(--muted);font-size:14px;text-align:right}
+.person-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:6px}
+.person-h h3{margin:0;font-size:24px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.lk-h{font-weight:700;margin-bottom:6px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+nav.tabs{position:fixed;z-index:6;left:0;right:0;bottom:0;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--pri)}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 80px);background:#222a33;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;display:flex;gap:14px;align-items:center;font-size:15px}
+#toast .link{color:#9cc3ff}
+#modal{position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:19px}
+.sheet .mrow{display:flex;gap:10px;margin-top:12px}
+.sheet .mrow .btn{flex:1}
+.set-sec{border-top:1px solid var(--line);padding:12px 0}
+.set-h{font-weight:700}
+.small{font-size:14px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}
+.grid button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:0;font-size:14px;font-weight:600}
+.grid.nt button{background:var(--pri-soft);border-color:transparent}
+.pk-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.locked #app,.locked #modal,.locked #toast{display:none!important}
+#lock{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);align-items:center;justify-content:center;padding:24px}
+.locked #lock{display:flex}
+.lock-box{width:100%;max-width:300px;text-align:center}
+.lock-box svg{width:44px;height:44px;color:var(--pri)}
+.lock-box h2{font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink);margin:8px 0 16px}
+.lock-box input{text-align:center;font-size:24px;letter-spacing:.3em}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1 id="hTitle">Study Log</h1>
+    <button id="btnSettings" class="icon" aria-label="Settings and backup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span class="dot" id="backupDot" hidden></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- LOG -->
+    <section id="v-log">
+      <div id="editBar" class="editbar" hidden><span>Editing a past session</span><button id="btnCancelEdit" class="link">Cancel</button></div>
+      <div id="followUp"></div>
+
+      <div class="row date-row">
+        <input type="date" id="fDate" aria-label="Date of study">
+        <button id="btnToday" class="btn" hidden>Today</button>
+      </div>
+
+      <div class="sec-h"><h2>Attended <span id="attCount" class="count"></span></h2><button id="btnSame" class="link" hidden>Same as last time</button></div>
+      <div class="inrow">
+        <input id="fName" placeholder="Type a name to find or add" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Student name">
+        <button id="btnAddName" class="btn sq" aria-label="Add name">+</button>
+      </div>
+      <div id="attChips" class="chips"></div>
+
+      <div class="sec-h"><h2>Passages</h2><button id="btnPick" class="link">Pick from list</button></div>
+      <div class="inrow">
+        <input id="fPas" placeholder="Type e.g.  jn 3  or  jn 3 1-21" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Bible passage">
+        <button id="btnAddPas" class="btn sq" aria-label="Add passage">+</button>
+      </div>
+      <div id="pasPreview" class="preview"></div>
+      <div id="pasSuggest" class="chips"></div>
+      <div id="pasChips" class="chips"></div>
+      <div id="overlap"></div>
+
+      <div class="sec-h"><h2>Quotes &amp; questions <span id="qCount" class="count"></span></h2></div>
+      <div class="seg" id="qType"><button data-qt="quote" class="on">💬 Quote</button><button data-qt="question">❓ Question to revisit</button></div>
+      <div id="qWho" class="chips"></div>
+      <div class="inrow" style="margin-top:8px">
+        <textarea id="fQ" rows="2" placeholder="What did they say?" enterkeyhint="done" aria-label="Quote or question"></textarea>
+        <button id="btnAddQ" class="btn sq" aria-label="Add quote or question">+</button>
+      </div>
+      <div id="qList" class="items"></div>
+
+      <div class="sec-h"><h2>Session notes</h2></div>
+      <textarea id="fNotes" rows="4" placeholder="General notes for this session" aria-label="Session notes"></textarea>
+
+      <div class="actions">
+        <button id="btnDelete" class="btn danger" hidden>Delete</button>
+        <button id="btnSave" class="btn primary">Save session</button>
+      </div>
+    </section>
+
+    <!-- PEOPLE -->
+    <section id="v-people" hidden>
+      <div id="peopleList">
+        <input id="fPeople" type="search" placeholder="Search a name, or a passage (e.g. jn 3)" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search people">
+        <div id="peopleRes"></div>
+      </div>
+      <div id="personDetail" hidden></div>
+    </section>
+
+    <!-- QUOTES -->
+    <section id="v-quotes" hidden>
+      <div class="seg" id="qFilter"><button data-qf="open" class="on">Open questions</button><button data-qf="quote">Quotes</button><button data-qf="all">All</button></div>
+      <div id="quotesRes" class="items"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="v-history" hidden>
+      <input id="fHist" type="search" placeholder="Filter by name, passage or note" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Filter sessions">
+      <div id="histRes"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="log" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Log</button>
+    <button data-tab="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>People</button>
+    <button data-tab="quotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>Quotes</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  </nav>
+</div>
+
+<div id="toast" hidden></div>
+<div id="modal" hidden></div>
+<div id="lock">
+  <div class="lock-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <h2>Study Log is locked</h2>
+    <input id="lockIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
+    <p id="lockMsg" class="muted small"></p>
+    <button id="lockForgot" class="link">Forgot PIN?</button>
+  </div>
+</div>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ================= Bible books (name, chapters, short label, aliases) ================= */
+const BOOKS = [
+ ['Genesis',50,'Gen','gen','ge','gn'],['Exodus',40,'Exo','exod','exo','ex'],['Leviticus',27,'Lev','lev','le','lv'],
+ ['Numbers',36,'Num','num','nu','nm','nb'],['Deuteronomy',34,'Deu','deut','dt','de','deu'],['Joshua',24,'Jos','josh','jos','jsh'],
+ ['Judges',21,'Jdg','judg','jdg','jg','jdgs'],['Ruth',4,'Rut','rth','ru','rut'],['1 Samuel',31,'1Sa','1sam','1sa','1sm','1s'],
+ ['2 Samuel',24,'2Sa','2sam','2sa','2sm','2s'],['1 Kings',22,'1Ki','1kgs','1ki','1kg','1k'],['2 Kings',25,'2Ki','2kgs','2ki','2kg','2k'],
+ ['1 Chronicles',29,'1Ch','1chr','1ch','1chron'],['2 Chronicles',36,'2Ch','2chr','2ch','2chron'],['Ezra',10,'Ezr','ezr'],
+ ['Nehemiah',13,'Neh','neh','ne'],['Esther',10,'Est','esth','est','es'],['Job',42,'Job','jb'],
+ ['Psalms',150,'Psa','ps','psa','psalm','pss','psm','pslm'],['Proverbs',31,'Pro','prov','pro','prv','pr'],
+ ['Ecclesiastes',12,'Ecc','eccl','ecc','ec','qoh'],['Song of Solomon',8,'Song','song','sos','songofsongs','ss','sng','canticles'],
+ ['Isaiah',66,'Isa','isa','is'],['Jeremiah',52,'Jer','jer','je','jr'],['Lamentations',5,'Lam','lam','la'],
+ ['Ezekiel',48,'Eze','ezek','eze','ezk'],['Daniel',12,'Dan','dan','da','dn'],['Hosea',14,'Hos','hos','ho'],['Joel',3,'Joel','jl'],
+ ['Amos',9,'Amos','am'],['Obadiah',1,'Oba','obad','ob','oba'],['Jonah',4,'Jon','jnh','jon'],['Micah',7,'Mic','mic','mc'],
+ ['Nahum',3,'Nah','nah','na'],['Habakkuk',3,'Hab','hab','hb'],['Zephaniah',3,'Zep','zeph','zep','zp'],['Haggai',2,'Hag','hag','hg'],
+ ['Zechariah',14,'Zec','zech','zec','zc'],['Malachi',4,'Mal','mal','ml'],
+ ['Matthew',28,'Mat','matt','mat','mt'],['Mark',16,'Mark','mrk','mk','mr'],['Luke',24,'Luke','luk','lk'],['John',21,'John','jn','jhn','joh'],
+ ['Acts',28,'Acts','act','ac'],['Romans',16,'Rom','rom','ro','rm'],['1 Corinthians',16,'1Co','1cor','1co'],['2 Corinthians',13,'2Co','2cor','2co'],
+ ['Galatians',6,'Gal','gal','ga'],['Ephesians',6,'Eph','eph','ephes'],['Philippians',4,'Phil','phil','php','pp','phi'],
+ ['Colossians',4,'Col','col','co'],['1 Thessalonians',5,'1Th','1thess','1th','1thes'],['2 Thessalonians',3,'2Th','2thess','2th','2thes'],
+ ['1 Timothy',6,'1Ti','1tim','1ti','1tm'],['2 Timothy',4,'2Ti','2tim','2ti','2tm'],['Titus',3,'Tit','tit','ti'],
+ ['Philemon',1,'Phm','phlm','philem','phm','phile'],['Hebrews',13,'Heb','heb'],['James',5,'Jas','jas','jm','jam'],
+ ['1 Peter',5,'1Pe','1pet','1pe','1pt','1p'],['2 Peter',3,'2Pe','2pet','2pe','2pt','2p'],['1 John',5,'1Jn','1jn','1jhn','1jo','1joh'],
+ ['2 John',1,'2Jn','2jn','2jhn','2jo','2joh'],['3 John',1,'3Jn','3jn','3jhn','3jo','3joh'],['Jude',1,'Jude','jud','jde'],
+ ['Revelation',22,'Rev','rev','re','rv','revelations','apocalypse']
+];
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const BOOK_KEYS = BOOKS.map((b,i)=>({i, keys:[norm(b[0]), ...b.slice(3)]}));
+const EXACT = new Map();
+BOOK_KEYS.forEach(({i,keys})=>keys.forEach(k=>{ if(!EXACT.has(k)) EXACT.set(k,i); }));
+
+function findBook(raw){
+  let s = raw.trim().toLowerCase();
+  s = s.replace(/^(first|1st)\s*/,'1').replace(/^(second|2nd)\s*/,'2').replace(/^(third|3rd)\s*/,'3')
+       .replace(/^iii[\s.]+/,'3').replace(/^ii[\s.]+/,'2').replace(/^i[\s.]+/,'1');
+  const k = norm(s);
+  if(!k) return {err:'Missing book name'};
+  if(EXACT.has(k)) return {b:EXACT.get(k)};
+  const c = new Set();
+  BOOK_KEYS.forEach(({i,keys})=>{ if(keys.some(x=>x.startsWith(k))) c.add(i); });
+  if(!c.size && !/^\d/.test(k)) BOOK_KEYS.forEach(({i,keys})=>{ if(keys.some(x=>/^\d/.test(x) && x.slice(1).startsWith(k))) c.add(i); });
+  if(c.size===1) return {b:[...c][0]};
+  if(c.size>1) return {err:'Which book?', opts:[...c].slice(0,6)};
+  return {err:`Unknown book “${raw.trim()}”`};
+}
+
+/* ================= Reference parsing → one standard form ================= */
+const BOOK_RE = /^((?:[123]|i{1,3}(?=[\s.])|1st|2nd|3rd|first|second|third)?\s*\.?\s*[a-z][a-z\s.]*?)\s*(\d[\d\s:.\-]*)?$/i;
+
+function parseSeg(seg, prev, strict){
+  seg = seg.replace(/\s+(?:to|through|thru)\s+/gi,'-').replace(/\s*[-–—‒]+\s*/g,'-')
+           .replace(/(\d)\s*(?:vv?|verses?)\.?\s*(?=\d)/gi,'$1:').trim();
+  let b, rp, cont=false;
+  if(/[a-z]/i.test(seg)){
+    const m = seg.match(BOOK_RE);
+    if(!m) return {err:`Can’t read “${seg}”`};
+    const fb = findBook(m[1]);
+    if(fb.err) return {...fb, bp:m[1].trim()};
+    b = fb.b; rp = (m[2]||'').trim();
+  } else {
+    if(!prev) return {err:'Start with a book name'};
+    b = prev.b; rp = seg; cont = true;
+  }
+  if(/[-:.]$/.test(rp)){ if(strict) return {err:`Finish “${seg}”`}; rp = rp.replace(/[-:.\s]+$/,''); }
+  rp = rp.replace(/\s*[:.]\s*|\s+/g,':');
+  const N = BOOKS[b][1], single = N===1, name = BOOKS[b][0];
+  if(!rp) return {ref:{b,c1:1,v1:null,c2:N,v2:null}};
+  const m = rp.match(/^(\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?$/);
+  if(!m) return {err:`Can’t read “${seg}”`};
+  const a=+m[1], x=m[2]?+m[2]:null, y=m[3]?+m[3]:null, z=m[4]?+m[4]:null;
+  const vm = cont && prev.v1!=null && x==null;      // "John 3:16, 18" → 18 is a verse
+  const vc = single ? 1 : (vm ? prev.c2 : null);
+  let c1,v1,c2,v2;
+  if(x==null && y==null){ if(vc){c1=c2=vc; v1=v2=a;} else {c1=c2=a; v1=v2=null;} }
+  else if(x==null && z==null){ if(vc){c1=c2=vc; v1=a; v2=y;} else {c1=a; c2=y; v1=v2=null;} }
+  else if(x==null){ if(vm){c1=prev.c2; v1=a;} else {c1=a; v1=1;} c2=y; v2=z; }
+  else if(y==null){ c1=c2=a; v1=v2=x; }
+  else if(z==null){ c1=c2=a; v1=x; v2=y; }
+  else { c1=a; v1=x; c2=y; v2=z; }
+  if(c1<1||c2<1||c1>N||c2>N) return {err: single?`${name} has only 1 chapter`:`${name} has ${N} chapters`};
+  if(v1!=null && (v1<1||v2<1||v1>176||v2>176)) return {err:'Check the verse numbers'};
+  if(c2<c1 || (c1===c2 && v1!=null && v2<v1)) return {err:'That range runs backwards'};
+  return {ref:{b,c1,v1,c2,v2}};
+}
+function parseInput(text, strict){
+  const refs=[], errs=[]; let prev=null;
+  for(const seg of text.split(/[;,]/).map(s=>s.trim()).filter(Boolean)){
+    const r = parseSeg(seg, prev, strict);
+    if(r.err){ errs.push(r); continue; }
+    refs.push(r.ref); prev = r.ref;
+  }
+  return {refs, errs};
+}
+function fmt(r){
+  const N=BOOKS[r.b][1], full=BOOKS[r.b][0];
+  const name = (full==='Psalms' && r.c1===r.c2) ? 'Psalm' : full;
+  if(r.v1==null){
+    if(r.c1===1 && r.c2===N) return full;
+    return r.c1===r.c2 ? `${name} ${r.c1}` : `${name} ${r.c1}–${r.c2}`;
+  }
+  if(N===1) return r.v1===r.v2 ? `${name} ${r.v1}` : `${name} ${r.v1}–${r.v2}`;
+  if(r.c1===r.c2) return r.v1===r.v2 ? `${name} ${r.c1}:${r.v1}` : `${name} ${r.c1}:${r.v1}–${r.v2}`;
+  return `${name} ${r.c1}:${r.v1}–${r.c2}:${r.v2}`;
+}
+const rS = r => r.c1*1000 + (r.v1??0), rE = r => r.c2*1000 + (r.v2??999);
+const refKey = r => `${r.b}.${r.c1}.${r.v1??0}.${r.c2}.${r.v2??0}`;
+const overlaps = (a,b) => a.b===b.b && rS(a)<=rE(b) && rS(b)<=rE(a);
+const cmpRef = (a,b) => a.b-b.b || rS(a)-rS(b) || rE(a)-rE(b);
+
+/* ================= Utilities ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const parseD = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+function fmtDate(s, long){
+  const d=parseD(s), thisYear = d.getFullYear()===new Date().getFullYear();
+  return d.toLocaleDateString(undefined, long ? {weekday:'short',month:'short',day:'numeric',year:'numeric'} : thisYear ? {month:'short',day:'numeric'} : {month:'short',day:'numeric',year:'numeric'});
+}
+const fmtTs = ts => new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function normName(s){ s=s.trim().replace(/\s+/g,' '); return s===s.toLowerCase() ? s.replace(/(^|[\s'-])\p{L}/gu, m=>m.toUpperCase()) : s; }
+const cyrb53 = (str, seed=0) => { let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed; for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507); h1^=Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507); h2^=Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); };
+function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ================= Storage (this device only) ================= */
+const K = {data:'ibs.data.v1', draft:'ibs.draft.v1', pin:'ibs.pin.v1', meta:'ibs.meta.v1'};
+function lsGet(k){ try{ const v=localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ toast('⚠ Could not save on this device (storage full or private browsing)'); return false; } }
+function validRef(r){ return r && Number.isInteger(r.b) && r.b>=0 && r.b<66 && Number.isInteger(r.c1) && Number.isInteger(r.c2) && r.c1>=1 && r.c2>=r.c1 && r.c2<=BOOKS[r.b][1] && ((r.v1==null)===(r.v2==null)); }
+function cleanItems(arr, ids){ return (Array.isArray(arr)?arr:[]).filter(q=>q && typeof q.x==='string' && q.x.trim()).map(q=>({id:typeof q.id==='string'?q.id:uid(), t:q.t==='question'?'question':'quote', s:ids.has(q.s)?q.s:null, x:q.x, done:!!q.done})); }
+function sanitize(d){
+  if(!d || !Array.isArray(d.students) || !Array.isArray(d.sessions)) return null;
+  const students = d.students.filter(s=>s && typeof s.id==='string' && typeof s.name==='string' && s.name.trim()).map(s=>({id:s.id, name:s.name.trim()}));
+  const ids = new Set(students.map(s=>s.id));
+  const sessions = d.sessions.filter(s=>s && typeof s.id==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s.date)).map(s=>({
+    id:s.id, date:s.date,
+    att:[...new Set((Array.isArray(s.att)?s.att:[]).filter(a=>ids.has(a)))],
+    pas:(Array.isArray(s.pas)?s.pas:[]).filter(validRef).map(r=>({b:r.b,c1:r.c1,v1:r.v1??null,c2:r.c2,v2:r.v2??null})),
+    items:cleanItems(s.items, ids),
+    notes:typeof s.notes==='string'?s.notes:'', created:+s.created||0, updated:+s.updated||0 }));
+  return {students, sessions};
+}
+let db = sanitize(lsGet(K.data)) || {students:[], sessions:[]};
+let meta = lsGet(K.meta) || {};
+let pin = lsGet(K.pin);
+function saveDb(){ lsSet(K.data, db); updateDots(); }
+
+const blank = () => ({id:null, date:todayStr(), att:[], pas:[], items:[], notes:''});
+let draft = lsGet(K.draft);
+if(!draft || !Array.isArray(draft.att)) draft = blank();
+{ const ids=new Set(db.students.map(s=>s.id)); draft.att=draft.att.filter(a=>ids.has(a)); draft.pas=(draft.pas||[]).filter(validRef); draft.items=cleanItems(draft.items, ids); draft.notes=draft.notes||''; draft.id=null; if(!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date=todayStr(); }
+let edit = null;
+const cur = () => edit || draft;
+const hasContent = f => f.att.length || f.pas.length || f.items.length || f.notes.trim();
+function saveDraft(){ if(!edit) lsSet(K.draft, draft); }
+function freshenDate(){ if(!edit && !hasContent(draft) && draft.date!==todayStr()){ draft.date=todayStr(); saveDraft(); return true; } return false; }
+let persistAsked=false;
+function requestPersist(){ if(persistAsked) return; persistAsked=true; try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(()=>{}); }catch(e){} }
+
+/* ================= Derived data ================= */
+const studentById = id => db.students.find(s=>s.id===id);
+const nameOf = id => (studentById(id)||{}).name || '?';
+const sortedSessions = () => [...db.sessions].sort((a,b)=> b.date.localeCompare(a.date) || b.created-a.created);
+function studentStats(){
+  const m = new Map(db.students.map(s=>[s.id,{n:0,last:'',first:''}]));
+  for(const se of db.sessions) for(const a of se.att){ const st=m.get(a); if(!st) continue; st.n++; if(se.date>st.last) st.last=se.date; if(!st.first||se.date<st.first) st.first=se.date; }
+  return m;
+}
+function studentsByRecency(){ const st=studentStats(); return [...db.students].sort((a,b)=>{ const x=st.get(a.id), y=st.get(b.id); return y.last.localeCompare(x.last) || y.n-x.n || a.name.localeCompare(b.name); }); }
+const studentsAlpha = () => [...db.students].sort((a,b)=>a.name.localeCompare(b.name));
+const otherSessions = () => sortedSessions().filter(s=>!edit || s.id!==edit.id);
+function lastSessionWith(fn){ return otherSessions().find(fn) || null; }
+function openQuestions(){ const out=[]; for(const s of sortedSessions()) for(const q of s.items) if(q.t==='question' && !q.done) out.push({q,s}); return out; }
+
+/* ================= LOG view ================= */
+let qType='quote', qWho=null, sugs=[];
+function renderLog(){
+  const f=cur();
+  $('#fDate').value=f.date;
+  $('#btnToday').hidden = f.date===todayStr();
+  $('#fNotes').value=f.notes;
+  $('#editBar').hidden=!edit; $('#btnDelete').hidden=!edit;
+  $('#btnSave').textContent = edit ? 'Update session' : 'Save session';
+  $('#hTitle').textContent = edit ? 'Edit session' : 'Study Log';
+  renderFollowUp(); renderAtt(); renderPasList(); renderSuggest(); renderOverlap(); renderPasPreview(); renderQ();
+}
+function changed(){ saveDraft(); renderAtt(); renderPasList(); renderSuggest(); renderOverlap(); renderQ(); }
+
+function renderFollowUp(){
+  const el=$('#followUp');
+  if(edit){ el.innerHTML=''; return; }
+  const open=openQuestions();
+  if(!open.length){ el.innerHTML=''; return; }
+  el.innerHTML = `<details class="follow"><summary>❓ ${open.length} open question${open.length>1?'s':''} to come back to</summary><div class="items">${open.map(({q,s})=>itemHtml(q,s,true)).join('')}</div></details>`;
+}
+function renderAtt(){
+  const f=cur(), raw=$('#fName').value.trim(), q=raw.toLowerCase(), sel=new Set(f.att);
+  let list=studentsByRecency();
+  if(q) list=list.filter(s=>s.name.toLowerCase().includes(q));
+  let html=list.map(s=>`<button class="chip${sel.has(s.id)?' on':''}" data-sid="${s.id}">${esc(s.name)}</button>`).join('');
+  if(q && !db.students.some(s=>s.name.toLowerCase()===normName(raw).toLowerCase())) html+=`<button class="chip add" data-addname="1">+ Add “${esc(normName(raw))}”</button>`;
+  if(!db.students.length && !q) html=`<p class="hint">Type a student’s name above and press Enter. Next time, names appear here as one-tap buttons.</p>`;
+  $('#attChips').innerHTML=html;
+  $('#attCount').textContent = f.att.length ? `(${f.att.length})` : '';
+  $('#btnSame').hidden = !lastSessionWith(s=>s.att.length) || (f.att.length>0 && lastSessionWith(s=>s.att.length).att.every(a=>sel.has(a)));
+}
+function selectStudent(s){ const f=cur(); if(!f.att.includes(s.id)) f.att.push(s.id); $('#fName').value=''; changed(); }
+function addNameFromInput(force){
+  const raw=normName($('#fName').value); if(!raw) return;
+  const q=raw.toLowerCase();
+  let s=db.students.find(x=>x.name.toLowerCase()===q);
+  if(!s && !force){ const m=db.students.filter(x=>x.name.toLowerCase().startsWith(q)); if(m.length===1) s=m[0]; }
+  if(!s){ s={id:uid(), name:raw}; db.students.push(s); saveDb(); }
+  selectStudent(s);
+}
+function renderPasPreview(strict){
+  const v=$('#fPas').value, el=$('#pasPreview');
+  if(!v.trim()){
+    el.innerHTML = cur().pas.length ? '' : `<span class="muted">Shortcuts: jn 3 · jn 3 16 · jn 3 1-21 · 1co 13 · rom 8; ps 23 — or tap “Pick from list”</span>`;
+    return;
+  }
+  const p=parseInput(v, strict);
+  el.innerHTML = p.refs.map(r=>`<span class="ok">✓ ${esc(fmt(r))}</span>`).join('') +
+    p.errs.map(e=>`<span class="err${strict?' strict':''}">${esc(e.err)}${e.opts?' '+e.opts.map(i=>`<button class="chip sm" data-fixbook="${i}" data-bp="${esc(e.bp)}">${esc(BOOKS[i][0])}</button>`).join(' '):''}</span>`).join('') +
+    (p.refs.length && !p.errs.length ? `<span class="muted">Enter to add</span>` : '');
+}
+function addRefs(refs){ const f=cur(); for(const r of refs) if(!f.pas.some(x=>refKey(x)===refKey(r))) f.pas.push(r); changed(); renderPasPreview(); }
+function addPasFromInput(){
+  const inp=$('#fPas'), v=inp.value; if(!v.trim()) return true;
+  const p=parseInput(v, true);
+  if(p.errs.length || !p.refs.length){ renderPasPreview(true); shake(inp); return false; }
+  inp.value=''; addRefs(p.refs); return true;
+}
+function renderPasList(){
+  $('#pasChips').innerHTML = cur().pas.map((r,i)=>`<span class="chip pas">${esc(fmt(r))}<button data-rmpas="${i}" aria-label="Remove ${esc(fmt(r))}">×</button></span>`).join('');
+}
+function renderSuggest(){
+  const f=cur(), el=$('#pasSuggest'); sugs=[];
+  const last=lastSessionWith(s=>s.pas.length);
+  if(last && !f.pas.length){
+    const lp=last.pas[last.pas.length-1], N=BOOKS[lp.b][1], name=BOOKS[lp.b][0];
+    sugs.push({add:{...lp}, label:'↻ '+fmt(lp)});
+    if(lp.v1!=null) sugs.push({fill: N===1 ? `${name} ${lp.v2+1}-` : `${name} ${lp.c2}:${lp.v2+1}-`, label: `${N===1?name+' '+(lp.v2+1):name+' '+lp.c2+':'+(lp.v2+1)}–…`});
+    let nb=lp.b, nc=lp.c2+1;
+    if(lp.v1==null && lp.c1===1 && lp.c2===N || nc>N){ nb=lp.b+1; nc=1; }
+    if(nb<66){ const nN=BOOKS[nb][1]; const r = nN===1 ? {b:nb,c1:1,v1:null,c2:1,v2:null} : {b:nb,c1:nc,v1:null,c2:nc,v2:null}; sugs.push({add:r, label:'+ '+fmt(r)}); }
+  }
+  el.innerHTML = sugs.length ? `<span class="lbl">Continue from ${esc(fmtDate(last.date))}:</span>` + sugs.map((s,i)=>`<button class="chip sm sug" data-sug="${i}">${esc(s.label)}</button>`).join('') : '';
+}
+function renderOverlap(){
+  const f=cur(), el=$('#overlap');
+  if(!f.att.length || !f.pas.length){ el.innerHTML=''; return; }
+  const others=otherSessions(), lines=[];
+  for(const sid of f.att){
+    const hits=[];
+    for(const s of others){ if(!s.att.includes(sid)) continue; for(const r of s.pas) if(f.pas.some(p=>overlaps(p,r))) hits.push(`${fmt(r)} (${fmtDate(s.date)})`); }
+    if(hits.length) lines.push(`<li><b>${esc(nameOf(sid))}</b> — ${esc(hits.slice(0,3).join(', '))}${hits.length>3?` +${hits.length-3} more`:''}</li>`);
+  }
+  el.innerHTML = lines.length ? `<div class="note-box"><div class="nb-h">Already studied by</div><ul>${lines.join('')}</ul></div>` : '';
+}
+function itemHtml(q, s, withDate){
+  const who = q.s ? esc(nameOf(q.s)) : '';
+  const metaTxt = [who, withDate&&s ? esc(fmtDate(s.date)) : '', withDate&&s&&s.pas.length ? esc(s.pas.map(fmt).join(', ')) : ''].filter(Boolean).join(' · ');
+  const check = q.t==='question' ? `<button class="check${q.done?' on':''}" data-qdone="${q.id}" aria-label="${q.done?'Mark as open':'Mark as answered'}">${q.done?'✓':''}</button>` : '';
+  const rm = withDate ? '' : `<button class="x" data-qrm="${q.id}" aria-label="Remove">×</button>`;
+  return `<div class="item ${q.t}${q.done?' done':''}"${withDate&&s?` data-sessq="${s.id}"`:''}>${check}<div class="body"><div class="txt">${esc(q.x)}</div>${metaTxt?`<div class="meta">${metaTxt}</div>`:''}</div>${rm}</div>`;
+}
+function renderQ(){
+  const f=cur();
+  document.querySelectorAll('#qType button').forEach(b=>b.classList.toggle('on', b.dataset.qt===qType));
+  $('#fQ').placeholder = qType==='quote' ? 'What did they say?' : 'What question should you come back to?';
+  if(qWho && !f.att.includes(qWho)) qWho=null;
+  $('#qWho').innerHTML = f.att.length ? `<span class="lbl">Who? (optional)</span>` + f.att.map(id=>`<button class="chip sm${qWho===id?' on':''}" data-qwho="${id}">${esc(nameOf(id))}</button>`).join('') : '';
+  $('#qList').innerHTML = f.items.map(q=>itemHtml(q,null,false)).join('');
+  $('#qCount').textContent = f.items.length ? `(${f.items.length})` : '';
+}
+function addQ(){
+  const inp=$('#fQ'), x=inp.value.trim(); if(!x) return true;
+  cur().items.push({id:uid(), t:qType, s:qWho, x, done:false});
+  inp.value=''; qWho=null; changed(); return true;
+}
+function findItem(id){
+  for(const q of cur().items) if(q.id===id) return {q, live:true};
+  for(const s of db.sessions) for(const q of s.items) if(q.id===id) return {q, s};
+  return null;
+}
+function toggleQDone(id){
+  const r=findItem(id); if(!r) return;
+  r.q.done=!r.q.done;
+  if(r.s){ // also update an open edit copy if it's the same session
+    if(edit && edit.id===r.s.id){ const e=edit.items.find(q=>q.id===id); if(e) e.done=r.q.done; }
+    saveDb();
+  } else saveDraft();
+  if(r.s && r.q.done) toast('Marked as answered', ()=>{ r.q.done=false; saveDb(); rerender(); });
+  rerender();
+}
+function rerender(){ if(tab==='log'){ renderFollowUp(); renderQ(); } if(tab==='quotes') renderQuotes(); if(tab==='people') renderPeople(); }
+
+function saveSession(){
+  const f=cur();
+  if($('#fPas').value.trim() && !addPasFromInput()){ toast('Fix the passage first'); return; }
+  if($('#fName').value.trim()){ toast('Tap a name or “+ Add” to finish the name you typed'); shake($('#fName')); return; }
+  addQ();
+  f.notes=$('#fNotes').value;
+  if(!hasContent(f)){ toast('Add attendees or passages first'); return; }
+  const now=Date.now();
+  const copy = {date:f.date, att:[...f.att], pas:f.pas.map(r=>({...r})), items:f.items.map(q=>({...q})), notes:f.notes.trim()};
+  if(edit){
+    const i=db.sessions.findIndex(s=>s.id===edit.id);
+    if(i>=0) db.sessions[i]={...db.sessions[i], ...copy, updated:now};
+    saveDb(); edit=null; toast('Session updated'); show('history');
+  } else {
+    const rec={id:uid(), ...copy, created:now, updated:now};
+    db.sessions.push(rec); saveDb();
+    draft=blank(); saveDraft(); qWho=null; renderLog(); window.scrollTo(0,0); requestPersist();
+    toast('Session saved ✓', ()=>{
+      db.sessions=db.sessions.filter(s=>s.id!==rec.id); saveDb();
+      draft={id:null, date:rec.date, att:rec.att, pas:rec.pas, items:rec.items, notes:rec.notes}; saveDraft(); renderLog(); toast('Undone — back to editing');
+    });
+  }
+}
+function openEdit(id){
+  const s=db.sessions.find(x=>x.id===id); if(!s) return;
+  edit={id:s.id, date:s.date, att:[...s.att], pas:s.pas.map(r=>({...r})), items:s.items.map(q=>({...q})), notes:s.notes};
+  $('#fPas').value=''; $('#fName').value=''; $('#fQ').value=''; qWho=null;
+  show('log');
+}
+function deleteSession(){
+  if(!edit) return;
+  const s=db.sessions.find(x=>x.id===edit.id); if(!s) return;
+  if(!confirm(`Delete the session from ${fmtDate(s.date,true)}?`)) return;
+  db.sessions=db.sessions.filter(x=>x.id!==s.id); saveDb(); edit=null; show('history');
+  toast('Session deleted', ()=>{ db.sessions.push(s); saveDb(); rerenderAll(); });
+}
+
+/* ================= Passage picker (tap shortcut) ================= */
+function openPicker(stage, b){
+  let html;
+  if(stage==null){
+    const btn=(i)=>`<button data-pkb="${i}">${BOOKS[i][2]}</button>`;
+    html=`<div class="pk-h"><h3>Pick a book</h3><button class="link" data-close="1">Close</button></div>
+      <div class="lbl">Old Testament</div><div class="grid">${BOOKS.slice(0,39).map((_,i)=>btn(i)).join('')}</div>
+      <div class="lbl">New Testament</div><div class="grid nt">${BOOKS.slice(39).map((_,i)=>btn(i+39)).join('')}</div>`;
+  } else {
+    const N=BOOKS[b][1], name=BOOKS[b][0];
+    if(N===1){ pickDone({b,c1:1,v1:null,c2:1,v2:null}); return; }
+    html=`<div class="pk-h"><h3>${esc(name)}</h3><button class="link" data-pkback="1">‹ Books</button></div>
+      <div class="lbl">Tap a chapter to add it. Only some verses? Tap “Just some verses?” afterwards.</div>
+      <div class="grid">${Array.from({length:N},(_,i)=>`<button data-pkc="${i+1}" data-pkbook="${b}">${i+1}</button>`).join('')}</div>
+      <div class="mrow"><button class="btn" data-pkwhole="${b}">Whole book</button></div>`;
+  }
+  openModal(html);
+}
+function pickDone(ref){
+  closeModal();
+  const N=BOOKS[ref.b][1];
+  addRefs([ref]);
+  const verseFill = N===1 ? `${BOOKS[ref.b][0]} ` : `${BOOKS[ref.b][0]} ${ref.c1}:`;
+  toast(`Added ${fmt(ref)}`, null, {label:'Just some verses?', fn:()=>{ const f=cur(); f.pas=f.pas.filter(x=>refKey(x)!==refKey(ref)); changed(); const inp=$('#fPas'); inp.value=verseFill; inp.focus(); renderPasPreview(); }});
+}
+
+/* ================= PEOPLE view ================= */
+let personId=null;
+function renderPeople(){
+  if(personId && studentById(personId)){ $('#peopleList').hidden=true; $('#personDetail').hidden=false; renderPerson(personId); return; }
+  personId=null; $('#peopleList').hidden=false; $('#personDetail').hidden=true;
+  const raw=$('#fPeople').value.trim(), q=raw.toLowerCase(), st=studentStats();
+  let html='';
+  if(raw){
+    const p=parseInput(raw,false);
+    if(p.refs.length && !p.errs.length && /\d/.test(raw) || p.refs.length && !p.errs.length && !db.students.some(s=>s.name.toLowerCase().includes(q))) html+=passageLookup(p.refs);
+  }
+  const list=studentsAlpha().filter(s=>!q || s.name.toLowerCase().includes(q));
+  if(list.length) html+=`<div class="list">${list.map(s=>{ const x=st.get(s.id); return `<button class="row-item" data-person="${s.id}"><span class="nm">${esc(s.name)}</span><span class="sub">${x.n} session${x.n===1?'':'s'}${x.last?' · last '+esc(fmtDate(x.last)):''}</span></button>`; }).join('')}</div>`;
+  else if(!html) html=`<div class="empty">${db.students.length?'No matches.':'No students yet. Add names when you log a session.'}</div>`;
+  $('#peopleRes').innerHTML=html;
+}
+function passageLookup(refs){
+  const has=[], not=[];
+  for(const s of studentsAlpha()){
+    const hits=[];
+    for(const se of db.sessions){ if(!se.att.includes(s.id)) continue; for(const r of se.pas) if(refs.some(x=>overlaps(x,r))) hits.push({r,date:se.date}); }
+    hits.sort((a,b)=>a.date.localeCompare(b.date));
+    (hits.length?has:not).push({s,hits});
+  }
+  return `<div class="lk"><div class="lk-h">Who has studied ${esc(refs.map(fmt).join(', '))}?</div>
+    ${has.length ? has.map(({s,hits})=>`<div class="pr"><b>${esc(s.name)}</b><span class="d">${esc(hits.map(h=>`${fmt(h.r)} · ${fmtDate(h.date)}`).join('\n')).replace(/\n/g,'<br>')}</span></div>`).join('') : '<div class="sub">Nobody yet.</div>'}
+    ${not.length && has.length ? `<div class="sub" style="margin-top:8px"><b>Not yet:</b> ${esc(not.map(x=>x.s.name).join(', '))}</div>` : ''}</div>`;
+}
+function personPassages(id){
+  const m=new Map();
+  for(const se of sortedSessions()) if(se.att.includes(id)) for(const r of se.pas){ const k=refKey(r); if(!m.has(k)) m.set(k,{r,dates:[]}); m.get(k).dates.push(se.date); }
+  const rows=[...m.values()].sort((a,b)=>cmpRef(a.r,b.r));
+  rows.forEach(x=>x.dates.sort());
+  return rows;
+}
+function renderPerson(id){
+  const s=studentById(id), st=studentStats().get(id);
+  const sess=sortedSessions().filter(x=>x.att.includes(id));
+  const rows=personPassages(id);
+  const items=[]; for(const se of sortedSessions()) for(const q of se.items) if(q.s===id) items.push({q,s:se});
+  $('#personDetail').innerHTML=`
+    <button class="link" data-personback="1">‹ People</button>
+    <div class="person-h"><div><h3>${esc(s.name)}</h3><div class="sub">${st.n} session${st.n===1?'':'s'}${st.first?` · first ${esc(fmtDate(st.first))} · last ${esc(fmtDate(st.last))}`:''}</div></div>
+      <button class="btn" data-rename="${id}">Rename</button></div>
+    <div class="sec-h"><h2>Passages covered (${rows.length})</h2>${rows.length?`<button class="link" data-copy="${id}">Copy list</button>`:''}</div>
+    ${rows.length ? rows.map(x=>`<div class="pr"><b>${esc(fmt(x.r))}</b><span class="d">${esc(x.dates.map(d=>fmtDate(d)).join(', '))}</span></div>`).join('') : '<div class="hint">None yet.</div>'}
+    ${items.length?`<div class="sec-h"><h2>Quotes &amp; questions (${items.length})</h2></div><div class="items">${items.map(({q,s})=>itemHtml(q,s,true)).join('')}</div>`:''}
+    <div class="sec-h"><h2>Attendance</h2></div>
+    <div class="list">${sess.length ? sess.map(se=>`<button class="card" data-sess="${se.id}"><div class="c-top">${esc(fmtDate(se.date,true))}</div>${se.pas.length?`<div class="c-pas">${esc(se.pas.map(fmt).join(' · '))}</div>`:''}</button>`).join('') : '<div class="hint">No sessions yet.</div>'}</div>
+    <div class="mrow" style="margin-top:24px"><button class="btn danger" data-delperson="${id}">Delete student</button></div>`;
+}
+function openPerson(id){ personId=id; history.pushState({person:id},''); renderPeople(); window.scrollTo(0,0); }
+function closePerson(){ if(history.state && history.state.person) history.back(); else { personId=null; renderPeople(); } }
+window.addEventListener('popstate',()=>{ if(personId){ personId=null; if(tab==='people') renderPeople(); } });
+async function renamePerson(id){
+  const s=studentById(id); const v=await ask({title:'Rename student', value:s.name, ok:'Save'});
+  if(v==null) return; const name=normName(v); if(!name) return;
+  const other=db.students.find(x=>x.id!==id && x.name.toLowerCase()===name.toLowerCase());
+  if(other){
+    if(!confirm(`“${other.name}” already exists. Merge ${s.name} into ${other.name}? All their sessions, quotes and questions will be combined.`)) return;
+    for(const se of db.sessions){ if(se.att.includes(id)){ se.att=se.att.filter(a=>a!==id); if(!se.att.includes(other.id)) se.att.push(other.id); } se.items.forEach(q=>{ if(q.s===id) q.s=other.id; }); }
+    [draft, edit].forEach(f=>{ if(!f) return; if(f.att.includes(id)){ f.att=f.att.filter(a=>a!==id); if(!f.att.includes(other.id)) f.att.push(other.id);} f.items.forEach(q=>{ if(q.s===id) q.s=other.id; }); });
+    db.students=db.students.filter(x=>x.id!==id); personId=other.id;
+  } else s.name=name;
+  saveDb(); saveDraft(); renderPeople(); toast('Saved');
+}
+function deletePerson(id){
+  const s=studentById(id), n=db.sessions.filter(se=>se.att.includes(id)).length;
+  if(!confirm(`Delete ${s.name}? They’ll be removed from ${n} session${n===1?'':'s'}. The sessions themselves stay.`)) return;
+  db.sessions.forEach(se=>{ se.att=se.att.filter(a=>a!==id); se.items.forEach(q=>{ if(q.s===id) q.s=null; }); });
+  [draft, edit].forEach(f=>{ if(!f) return; f.att=f.att.filter(a=>a!==id); f.items.forEach(q=>{ if(q.s===id) q.s=null; }); });
+  db.students=db.students.filter(x=>x.id!==id); saveDb(); saveDraft(); closePerson(); toast('Student deleted');
+}
+async function copyPerson(id){
+  const s=studentById(id), rows=personPassages(id);
+  const text=`${s.name} — passages covered\n`+rows.map(x=>`${fmt(x.r)} (${x.dates.map(d=>fmtDate(d)).join(', ')})`).join('\n');
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(_){} t.remove(); }
+  toast('Copied');
+}
+
+/* ================= QUOTES view ================= */
+let qFilter='open';
+function renderQuotes(){
+  document.querySelectorAll('#qFilter button').forEach(b=>b.classList.toggle('on', b.dataset.qf===qFilter));
+  const out=[];
+  for(const s of sortedSessions()) for(const q of s.items){
+    if(qFilter==='open' && !(q.t==='question' && !q.done)) continue;
+    if(qFilter==='quote' && q.t!=='quote') continue;
+    out.push(itemHtml(q,s,true));
+  }
+  $('#quotesRes').innerHTML = out.length ? out.join('') : `<div class="empty">${qFilter==='open'?'No open questions. 🎉':qFilter==='quote'?'No quotes saved yet.':'Nothing saved yet.'}<br><span class="small">Add them from the Log tab while a session is going.</span></div>`;
+}
+
+/* ================= HISTORY view ================= */
+function renderHistory(){
+  const raw=$('#fHist').value.trim(), q=raw.toLowerCase();
+  let list=sortedSessions();
+  if(q){
+    const p=parseInput(raw,false), refs=p.errs.length?[]:p.refs;
+    list=list.filter(s=> s.notes.toLowerCase().includes(q) || s.items.some(i=>i.x.toLowerCase().includes(q)) || s.att.some(a=>nameOf(a).toLowerCase().includes(q)) ||
+      s.pas.some(r=>fmt(r).toLowerCase().includes(q) || refs.some(x=>overlaps(x,r))));
+  }
+  if(!list.length){ $('#histRes').innerHTML=`<div class="empty">${db.sessions.length?'No matching sessions.':'No sessions yet. Log your first one from the Log tab.'}</div>`; return; }
+  let html='', month='';
+  for(const s of list){
+    const m=parseD(s.date).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    if(m!==month){ html+=`<div class="month">${esc(m)}</div>`; month=m; }
+    const names=s.att.map(nameOf).sort((a,b)=>a.localeCompare(b));
+    const nq=s.items.length;
+    html+=`<button class="card" data-sess="${s.id}" style="margin-top:8px"><div class="c-top">${esc(fmtDate(s.date,true))}<span>${s.att.length} present${nq?` · ${nq} 💬`:''}</span></div>
+      ${s.pas.length?`<div class="c-pas">${esc(s.pas.map(fmt).join(' · '))}</div>`:''}
+      ${names.length?`<div class="c-names">${esc(names.join(', '))}</div>`:''}
+      ${s.notes?`<div class="c-notes">${esc(s.notes)}</div>`:''}</button>`;
+  }
+  $('#histRes').innerHTML=html;
+}
+
+/* ================= Settings, backup, PIN ================= */
+function updateDots(){
+  $('#backupDot').hidden = !(db.sessions.length>=3 && (!meta.lastBackup || Date.now()-meta.lastBackup > 14*864e5));
+}
+function openSettings(){
+  openModal(`<div class="pk-h"><h3>Settings</h3><button class="link" data-close="1">Done</button></div>
+    <div class="set-sec"><div class="set-h">🔒 Privacy</div><p class="muted small">Names, quotes and notes are stored only in this browser on this phone. This app makes no internet connections, so nothing is uploaded anywhere.</p></div>
+    <div class="set-sec"><div class="set-h">PIN lock</div><p class="muted small">${pin?'On. Asks for your PIN when the app opens and after 5 minutes away.':'Off. Adds a lock screen so someone picking up your phone can’t browse students’ names.'}</p>
+      <div class="mrow">${pin?'<button class="btn" id="sPinSet">Change PIN</button><button class="btn" id="sPinOff">Turn off</button>':'<button class="btn primary" id="sPinSet">Set a PIN</button>'}</div></div>
+    <div class="set-sec"><div class="set-h">Backup</div><p class="muted small">${db.students.length} students · ${db.sessions.length} sessions · last backup: ${meta.lastBackup?esc(fmtTs(meta.lastBackup)):'never'}.<br>If browser data is cleared or the phone is lost, a backup file is the only copy. It contains students’ names, so keep it somewhere private (e.g. “Save to Files”).</p>
+      <div class="mrow"><button class="btn primary" id="sExport">Save backup file</button><button class="btn" id="sImport">Restore…</button></div></div>
+    <div class="set-sec"><div class="set-h">Erase</div><p class="muted small">Removes every student, session and note from this phone.</p><button class="btn danger" id="sErase">Erase all data</button></div>`);
+}
+async function exportData(){
+  const data=JSON.stringify({app:'study-log', version:1, exported:new Date().toISOString(), students:db.students, sessions:db.sessions});
+  const name=`study-log-backup-${todayStr()}.json`;
+  const file=new File([data], name, {type:'application/json'});
+  const done=()=>{ meta.lastBackup=Date.now(); lsSet(K.meta,meta); updateDots(); closeModal(); toast('Backup created'); };
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); done(); return; } }
+  catch(e){ if(e && e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); done();
+}
+function importFile(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let d; try{ d=sanitize(JSON.parse(rd.result)); }catch(e){ d=null; }
+    if(!d){ toast('That file isn’t a Study Log backup'); return; }
+    if(!confirm(`Replace everything on this phone with the backup?\n\nBackup: ${d.students.length} students, ${d.sessions.length} sessions\nCurrently here: ${db.students.length} students, ${db.sessions.length} sessions`)) return;
+    db=d; saveDb(); const ids=new Set(db.students.map(s=>s.id)); draft.att=draft.att.filter(a=>ids.has(a)); draft.items.forEach(q=>{ if(!ids.has(q.s)) q.s=null; }); edit=null; personId=null; saveDraft();
+    closeModal(); rerenderAll(); toast('Backup restored');
+  };
+  rd.readAsText(file);
+}
+async function setPin(){
+  const a=await ask({title:'New PIN', msg:'4 to 8 digits', type:'password', inputmode:'numeric', ok:'Next'}); if(a==null) return;
+  if(!/^\d{4,8}$/.test(a)){ toast('PIN must be 4–8 digits'); return; }
+  const b=await ask({title:'Type it again', type:'password', inputmode:'numeric', ok:'Turn on'}); if(b==null) return;
+  if(a!==b){ toast('PINs didn’t match. Try again.'); return; }
+  const salt=uid(); pin={salt, h:cyrb53(salt+':'+a)}; lsSet(K.pin,pin); toast('PIN lock is on');
+}
+async function eraseAll(){
+  const v=await ask({title:'Erase all data?', msg:'This permanently deletes every student, session, quote and note on this phone. Type ERASE to confirm.', ok:'Erase'});
+  if(v==null || v.trim().toUpperCase()!=='ERASE') return;
+  for(const k of Object.values(K)) try{ localStorage.removeItem(k); }catch(e){}
+  db={students:[],sessions:[]}; meta={}; pin=null; draft=blank(); edit=null; personId=null;
+  document.documentElement.classList.remove('locked'); rerenderAll(); toast('All data erased');
+}
+function checkPin(v){ return pin && cyrb53(pin.salt+':'+v)===pin.h; }
+function lockNow(){ if(!pin) return; closeModal(); document.documentElement.classList.add('locked'); $('#lockIn').value=''; $('#lockMsg').textContent=''; setTimeout(()=>$('#lockIn').focus(),60); }
+function unlock(){ document.documentElement.classList.remove('locked'); $('#lockIn').value=''; $('#lockIn').blur(); if(freshenDate() && tab==='log') renderLog(); }
+
+/* ================= Modal, toast ================= */
+function openModal(html){ const m=$('#modal'); m.innerHTML=`<div class="sheet" role="dialog">${html}</div>`; m.hidden=false; m.onclick=e=>{ if(e.target===m) closeModal(); }; }
+function closeModal(){ const m=$('#modal'); m.hidden=true; m.innerHTML=''; m.onclick=null; }
+function ask({title, msg='', value='', type='text', inputmode='', ok='OK'}){
+  return new Promise(res=>{
+    openModal(`<h3>${esc(title)}</h3>${msg?`<p class="muted small">${esc(msg)}</p>`:''}<input id="askIn" type="${type}" ${inputmode?`inputmode="${inputmode}"`:''} value="${esc(value)}" autocomplete="off"><div class="mrow"><button class="btn" data-act="cancel">Cancel</button><button class="btn primary" data-act="ok">${esc(ok)}</button></div>`);
+    const m=$('#modal'), inp=$('#askIn'); setTimeout(()=>inp.focus(),60);
+    const done=v=>{ closeModal(); res(v); };
+    m.onclick=e=>{ if(e.target===m) return done(null); const a=e.target.closest('[data-act]'); if(a) done(a.dataset.act==='ok'?inp.value:null); };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); done(inp.value); } };
+  });
+}
+let toastT;
+function toast(msg, undo, action){
+  const t=$('#toast');
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button class="link" id="toastUndo">Undo</button>':''}${action?`<button class="link" id="toastAct">${esc(action.label)}</button>`:''}`;
+  t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ t.hidden=true; }, (undo||action)?6000:2500);
+  if(undo) $('#toastUndo').onclick=()=>{ t.hidden=true; undo(); };
+  if(action) $('#toastAct').onclick=()=>{ t.hidden=true; action.fn(); };
+}
+
+/* ================= Navigation & events ================= */
+let tab='log';
+function show(t){
+  tab=t;
+  for(const v of ['log','people','quotes','history']) $('#v-'+v).hidden = v!==t;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  if(t!=='log') $('#hTitle').textContent = {people:'People', quotes:'Quotes & questions', history:'History'}[t];
+  if(t==='log') renderLog(); else if(t==='people') renderPeople(); else if(t==='quotes') renderQuotes(); else renderHistory();
+  window.scrollTo(0,0);
+}
+function rerenderAll(){ updateDots(); show(tab); }
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('button,[data-sessq]'); if(!t) return;
+  const d=t.dataset;
+  if(d.tab){ if(d.tab==='people' && tab==='people' && personId){ closePerson(); return; } show(d.tab); return; }
+  if(d.sid){ const f=cur(); f.att = f.att.includes(d.sid) ? f.att.filter(a=>a!==d.sid) : [...f.att, d.sid]; if($('#fName').value){ $('#fName').value=''; } changed(); return; }
+  if(d.addname){ addNameFromInput(true); $('#fName').focus(); return; }
+  if(d.rmpas!=null){ cur().pas.splice(+d.rmpas,1); changed(); renderPasPreview(); return; }
+  if(d.sug!=null){ const s=sugs[+d.sug]; if(!s) return; if(s.add) addRefs([s.add]); else { const inp=$('#fPas'); inp.value=s.fill; inp.focus(); renderPasPreview(); } return; }
+  if(d.fixbook!=null){ const inp=$('#fPas'), v=inp.value, i=v.toLowerCase().indexOf(d.bp.toLowerCase()); if(i>=0) inp.value=v.slice(0,i)+BOOKS[+d.fixbook][0]+v.slice(i+d.bp.length); renderPasPreview(); inp.focus(); return; }
+  if(d.qt){ qType=d.qt; renderQ(); $('#fQ').focus(); return; }
+  if(d.qwho){ qWho = qWho===d.qwho ? null : d.qwho; renderQ(); return; }
+  if(d.qrm){ const f=cur(); f.items=f.items.filter(q=>q.id!==d.qrm); changed(); return; }
+  if(d.qdone){ e.stopPropagation(); toggleQDone(d.qdone); return; }
+  if(d.sessq){ openEdit(d.sessq); return; }
+  if(d.qf){ qFilter=d.qf; renderQuotes(); return; }
+  if(d.sess){ openEdit(d.sess); return; }
+  if(d.person){ openPerson(d.person); return; }
+  if(d.personback){ closePerson(); return; }
+  if(d.rename){ renamePerson(d.rename); return; }
+  if(d.delperson){ deletePerson(d.delperson); return; }
+  if(d.copy){ copyPerson(d.copy); return; }
+  if(d.close){ closeModal(); return; }
+  if(d.pkb!=null){ openPicker(1, +d.pkb); return; }
+  if(d.pkback){ openPicker(); return; }
+  if(d.pkc!=null){ const c=+d.pkc; pickDone({b:+d.pkbook, c1:c, v1:null, c2:c, v2:null}); return; }
+  if(d.pkwhole!=null){ const b=+d.pkwhole; pickDone({b, c1:1, v1:null, c2:BOOKS[b][1], v2:null}); return; }
+  switch(t.id){
+    case 'btnSave': saveSession(); break;
+    case 'btnDelete': deleteSession(); break;
+    case 'btnCancelEdit': edit=null; $('#fPas').value=''; $('#fQ').value=''; show('history'); break;
+    case 'btnToday': cur().date=todayStr(); saveDraft(); renderLog(); break;
+    case 'btnSame': { const s=lastSessionWith(x=>x.att.length); if(s){ const f=cur(); s.att.forEach(a=>{ if(!f.att.includes(a)) f.att.push(a); }); changed(); toast(`Added ${s.att.length} from ${fmtDate(s.date)}`); } break; }
+    case 'btnAddName': if($('#fName').value.trim()) addNameFromInput(true); $('#fName').focus(); break;
+    case 'btnAddPas': if(addPasFromInput()) $('#fPas').focus(); break;
+    case 'btnPick': openPicker(); break;
+    case 'btnAddQ': addQ(); $('#fQ').focus(); break;
+    case 'btnSettings': openSettings(); break;
+    case 'sExport': exportData(); break;
+    case 'sImport': $('#fileImport').click(); break;
+    case 'sPinSet': setPin(); break;
+    case 'sPinOff': if(confirm('Turn off the PIN lock?')){ pin=null; try{localStorage.removeItem(K.pin);}catch(_){} closeModal(); toast('PIN lock is off'); } break;
+    case 'sErase': eraseAll(); break;
+    case 'lockForgot': if(confirm('Without the PIN, the only way in is to erase all data on this phone. You can restore from a backup file afterwards. Erase everything?')) eraseAll(); break;
+  }
+});
+$('#fName').addEventListener('input', renderAtt);
+$('#fName').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addNameFromInput(false); } });
+$('#fPas').addEventListener('input', ()=>renderPasPreview(false));
+$('#fPas').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addPasFromInput(); } });
+$('#fQ').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); addQ(); } });
+$('#fNotes').addEventListener('input', e=>{ cur().notes=e.target.value; saveDraft(); });
+$('#fDate').addEventListener('change', e=>{ cur().date=e.target.value||todayStr(); saveDraft(); $('#btnToday').hidden = cur().date===todayStr(); if(!e.target.value) e.target.value=cur().date; });
+$('#fPeople').addEventListener('input', renderPeople);
+$('#fHist').addEventListener('input', renderHistory);
+$('#fileImport').addEventListener('change', e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); });
+$('#lockIn').addEventListener('input', e=>{ if(checkPin(e.target.value)) unlock(); });
+$('#lockIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ if(checkPin(e.target.value)) unlock(); else { $('#lockMsg').textContent='Wrong PIN'; shake(e.target); e.target.value=''; } } });
+
+let hiddenAt=0;
+const LOCK_AFTER=5*60*1000;
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ hiddenAt=Date.now(); return; }
+  if(pin && hiddenAt && Date.now()-hiddenAt>LOCK_AFTER) lockNow();
+  if(freshenDate() && tab==='log') renderLog();
+});
+
+/* ================= Start ================= */
+freshenDate();
+updateDots();
+renderLog();
+if(pin) lockNow(); else document.documentElement.classList.remove('locked');
+</script>
+</body>
+</html>
